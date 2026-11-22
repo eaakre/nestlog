@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { useLiveRefresh } from './useLiveRefresh'
 
 // Loads the most recent rows for one child from one table, kept fresh by realtime.
 export function useRecentRows<T extends { id: string }>(table: string, childId: string, timeField: string, limit = 20) {
@@ -25,6 +26,8 @@ export function useRecentRows<T extends { id: string }>(table: string, childId: 
       supabase.removeChannel(channel)
     }
   }, [table, childId, reload])
+
+  useLiveRefresh(reload)
 
   return { rows, reload }
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from './supabase'
+import { useLiveRefresh } from './useLiveRefresh'
 import type { WeekData } from './timeline'
 import type { Diaper, Feeding, PumpingSession, SleepSession } from '../types'
 
@@ -53,6 +54,8 @@ export function useWindowData(childId: string, fromMs: number, toMs: number) {
       supabase.removeChannel(channel)
     }
   }, [childId, fromMs, reload])
+
+  useLiveRefresh(reload, 60000)
 
   return { data, loading, reload }
 }

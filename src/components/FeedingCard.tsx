@@ -8,6 +8,7 @@ import DateTimeInput from './DateTimeInput'
 import ModeToggle, { localValue, thirtyAgo, type EntryMode } from './ModeToggle'
 import { describeFeeding } from '../lib/describe'
 import { useRecentRows } from '../lib/useRecentRows'
+import { useLiveRefresh } from '../lib/useLiveRefresh'
 import { useUnit, mlToUnit, unitToMl } from '../lib/units'
 import Modal from './Modal'
 import TypeChooser from './TypeChooser'
@@ -76,7 +77,8 @@ export default function FeedingCard({ childId }: { childId: string }) {
 
   // Pick up an in-progress breastfeed on load (e.g. you or your partner
   // started one earlier and didn't finish it yet).
-  useEffect(() => {
+  // Only adopts a session when nothing is running here, so it never overwrites a timer you're using.
+  const pickUpBreastfeed = () =>
     supabase
       .from('feedings')
       .select('*')
@@ -88,7 +90,7 @@ export default function FeedingCard({ childId }: { childId: string }) {
       .maybeSingle()
       .then(({ data }) => {
         const f = data as Feeding | null
-        if (f && !activeSide) {
+        if (f && !activeSide && !activeFeedingId) {
           setActiveFeedingId(f.id)
           setSessionStart(new Date(f.start_time).getTime())
           setLeftSeconds((f.duration_left_minutes ?? 0) * 60)
@@ -96,8 +98,12 @@ export default function FeedingCard({ childId }: { childId: string }) {
           setLastSide(f.side)
         }
       })
+
+  useEffect(() => {
+    pickUpBreastfeed()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [childId])
+  useLiveRefresh(pickUpBreastfeed)
 
   useEffect(() => {
     if (!open || type !== 'breast' || activeFeedingId) return

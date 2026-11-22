@@ -4,6 +4,7 @@ import { notifyPartner } from '../lib/notify'
 import { useAuth } from '../contexts/AuthContext'
 import { useNow } from '../lib/useNow'
 import { useRecentRows } from '../lib/useRecentRows'
+import { useLiveRefresh } from '../lib/useLiveRefresh'
 import { formatElapsed, toDatetimeLocalValue, fromDatetimeLocalValue, formatDurationMinutes } from '../lib/format'
 import DateTimeInput from './DateTimeInput'
 import ModeToggle, { localValue, thirtyAgo, type EntryMode } from './ModeToggle'
@@ -70,6 +71,8 @@ export default function PumpingCard({ childId }: { childId: string }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [childId])
+
+  useLiveRefresh(loadActive)
 
   // Quick start: begins timing right now. The + button opens the modal instead.
   const start = async (startIso = new Date().toISOString(), startNotes: string | null = null) => {
