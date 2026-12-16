@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { AuthProvider, useAuth } from './contexts/AuthContext'
 import { ChildProvider, useChildren } from './contexts/ChildContext'
@@ -11,6 +12,9 @@ import Firsts from './pages/Firsts'
 import Growth from './pages/Growth'
 import History from './pages/History'
 import Trends from './pages/Trends'
+
+// Loaded on demand: it brings the image renderer, which the rest of the app doesn't need.
+const Wrapped = lazy(() => import('./pages/Wrapped'))
 
 function Splash() {
   return (
@@ -107,6 +111,18 @@ function AppRoutes() {
           <RequireAuth>
             <RequireChild>
               <Trends />
+            </RequireChild>
+          </RequireAuth>
+        }
+      />
+      <Route
+        path="/wrapped"
+        element={
+          <RequireAuth>
+            <RequireChild>
+              <Suspense fallback={<Splash />}>
+                <Wrapped />
+              </Suspense>
             </RequireChild>
           </RequireAuth>
         }

@@ -8,7 +8,7 @@ Vite + React 18 + TypeScript, Tailwind CSS 3, react-router-dom 6, date-fns, vite
 ## Commands
 - `npm install`, `npm run dev`, `npm run build` (runs `tsc -b && vite build`)
 - Env: copy `.env.example` to `.env` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_VAPID_PUBLIC_KEY`)
-- DB: run `supabase/migrations/*.sql` in order in the Supabase SQL editor (0001 init, 0002 push, 0003 child-creator select policy, 0004 pumping per side, 0005 baby firsts + photo bucket, 0006 growth, 0007 entry photos, 0008 multi texture/color on diapers, 0009 import keys, 0010 co-parent pumping edit, 0011 nap reminder prefs, 0012 members can update children)
+- DB: run `supabase/migrations/*.sql` in order in the Supabase SQL editor (0001 init, 0002 push, 0003 child-creator select policy, 0004 pumping per side, 0005 baby firsts + photo bucket, 0006 growth, 0007 entry photos, 0008 multi texture/color on diapers, 0009 import keys, 0010 co-parent pumping edit, 0011 nap reminder prefs, 0012 members can update children, 0013 wrapped_stats function)
 
 ## Architecture notes
 - Access is via `child_members`; RLS uses `is_child_member(child_id)`. Pumping sessions are visible to, and editable by, the logger and anyone sharing the linked child.
@@ -29,6 +29,8 @@ Vite + React 18 + TypeScript, Tailwind CSS 3, react-router-dom 6, date-fns, vite
 - Nara import: `scripts/nara_to_sql.py <csv> <out_dir> <erik_id> <angel_id>` writes SQL for the Supabase SQL editor (bypasses RLS so each caregiver's rows are attributed to them). Rows carry `import_key`, so re-running is safe, and rows within 2 minutes of a hand-logged Nestlog row are skipped. Never commit the CSV or generated SQL (personal data).
 
 - Birth date: optional at onboarding, editable in Settings (`updateBirthDate` in `ChildContext`, needs migration 0012). Drives wake-window age and the "Age" lines on Firsts/Growth.
+
+- Wrapped (year in review): `wrapped_stats(child, year, tz)` in migration 0013 returns the whole year as JSON (security invoker, refuses non-members; sleep rows capped at 16h and stale open timers skipped). `src/lib/wrapped.ts` fetches it and holds the pure card logic (`cardsFor` skips cards with no data); `components/wrapped/WrappedCard.tsx` draws each card at a fixed 360×640 with inline colors; `pages/Wrapped.tsx` (lazy-loaded route `/wrapped`) is the tap-through viewer. Share: `lib/shareImage.ts` renders the card to 1080×1920 PNG with html-to-image (Google Fonts inlined via `cardFontCSS`, milestone photo loaded as a blob URL), pre-renders on show so Safari's tap-only `navigator.share` works, falls back to a download. Entry points: Dashboard banner Dec 1–Jan 14 (`isWrappedSeason`), Settings "Year in review" always.
 
 ## Not built yet
 Child avatar/date header, offline queue, password reset, data export, leave/remove child, tests.
