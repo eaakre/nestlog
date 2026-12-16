@@ -43,16 +43,26 @@ export default function Dashboard() {
       {isWrappedSeason() && (
         <Link
           to="/wrapped"
-          className="mb-4 flex items-center justify-between gap-3 rounded-card border border-[#E0A458]/50 bg-[#1F1910] px-5 py-4"
+          className="group relative mb-4 block overflow-hidden rounded-card border border-night-700 bg-night-800 px-5 py-4 transition-colors hover:border-amber-500/70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-400"
         >
-          <span className="flex flex-col">
-            <span className="text-xs font-semibold uppercase tracking-widest text-[#E0A458]">Nestlog Wrapped</span>
-            <span className="text-parchment-100">
-              {activeChild.name}’s {defaultWrappedYear()} is ready
+          {/* The ring motif from the Wrapped intro card, in the app's own colors */}
+          <span aria-hidden="true" className="pointer-events-none absolute -right-9 -top-11 h-32 w-32 rounded-full border-[12px] border-amber-400" />
+          <span aria-hidden="true" className="pointer-events-none absolute right-6 top-5 h-9 w-9 rounded-full bg-header-firsts" />
+          <span aria-hidden="true" className="pointer-events-none absolute -bottom-5 right-[78px] h-11 w-11 rounded-full border-[6px] border-sage-400" />
+          <span className="relative flex flex-col gap-1 pr-[124px]">
+            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-amber-400">Nestlog Wrapped</span>
+            <span className="font-display text-xl leading-tight text-parchment-100">
+              {activeChild.name}’s {defaultWrappedYear()} is here
             </span>
-          </span>
-          <span className="text-[#E0A458] text-xl" aria-hidden="true">
-            →
+            <span className="text-sm text-parchment-300">
+              See the year in{' '}
+              <span className="whitespace-nowrap">
+                numbers{' '}
+                <span aria-hidden="true" className="inline-block transition-transform group-hover:translate-x-0.5">
+                  →
+                </span>
+              </span>
+            </span>
           </span>
         </Link>
       )}
