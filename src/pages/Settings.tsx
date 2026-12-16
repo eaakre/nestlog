@@ -131,6 +131,16 @@ export default function Settings() {
 
       <NotificationSettings />
 
+      <Link to="/wrapped" className="card mb-4 flex items-center justify-between">
+        <div>
+          <span className="text-parchment-100">Year in review</span>
+          <p className="text-parchment-300 text-xs">{activeChild ? `${activeChild.name}’s` : 'The'} year in numbers, as shareable story cards</p>
+        </div>
+        <span className="text-parchment-300" aria-hidden="true">
+          →
+        </span>
+      </Link>
+
       <Link to="/onboarding" className="btn-secondary w-full mb-4">
         Add another child
       </Link>

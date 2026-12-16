@@ -7,6 +7,7 @@ import DiaperCard from '../components/DiaperCard'
 import PumpingCard from '../components/PumpingCard'
 import FirstsCard from '../components/FirstsCard'
 import GrowthCard from '../components/GrowthCard'
+import { defaultWrappedYear, isWrappedSeason } from '../lib/wrapped'
 
 export default function Dashboard() {
   const { activeChild, children_, setActiveChildId } = useChildren()
@@ -38,6 +39,23 @@ export default function Dashboard() {
           ⚙️
         </Link>
       </div>
+
+      {isWrappedSeason() && (
+        <Link
+          to="/wrapped"
+          className="mb-4 flex items-center justify-between gap-3 rounded-card border border-[#E0A458]/50 bg-[#1F1910] px-5 py-4"
+        >
+          <span className="flex flex-col">
+            <span className="text-xs font-semibold uppercase tracking-widest text-[#E0A458]">Nestlog Wrapped</span>
+            <span className="text-parchment-100">
+              {activeChild.name}’s {defaultWrappedYear()} is ready
+            </span>
+          </span>
+          <span className="text-[#E0A458] text-xl" aria-hidden="true">
+            →
+          </span>
+        </Link>
+      )}
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <SleepCard childId={activeChild.id} />
